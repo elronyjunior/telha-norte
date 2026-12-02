@@ -30,8 +30,8 @@ Site interno de gestão de estoque simples para a Telha Norte. A aplicação rod
 ├── .env.example
 ├── .gitignore
 ├── README.md
+├── index.html                 # página principal, servida em / pelo Express
 ├── public/
-│   ├── index.html
 │   ├── css/styles.css
 │   └── js/app.js
 ├── src/

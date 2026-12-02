@@ -40,7 +40,17 @@ function createApp() {
   // A importação CSV (texto, até 2 MB) usa express.text na própria rota.
   app.use(express.json({ limit: '1mb' }));
 
-  // Frontend estático
+  // Página inicial na raiz do projeto. Apenas o index.html é servido daqui;
+  // a raiz do projeto não é exposta como estática (evita vazar .env e src).
+  const indexFile = path.join(__dirname, '..', 'index.html');
+  app.get('/', (req, res) => {
+    res.sendFile(indexFile);
+  });
+  app.get('/index.html', (req, res) => {
+    res.sendFile(indexFile);
+  });
+
+  // Frontend estático (css e js)
   app.use(express.static(path.join(__dirname, '..', 'public')));
 
   // Respostas da API nunca devem ser armazenadas em cache do navegador
