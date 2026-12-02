@@ -1,0 +1,19 @@
+{
+  "name": "telha-norte-estoque",
+  "version": "1.0.0",
+  "description": "Controle de estoque da Telha Norte com armazenamento exclusivo em cache (memória)",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "helmet": "^7.1.0"
+  }
+}

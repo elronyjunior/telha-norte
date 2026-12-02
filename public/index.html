@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telha Norte - Gestão de Estoque</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Ir para o conteúdo principal</a>
+
+  <!-- Tela de login -->
+  <section id="login-screen" class="login-screen" aria-labelledby="login-title">
+    <form id="login-form" class="card" novalidate>
+      <h1 id="login-title">Telha Norte</h1>
+      <p>Gestão de estoque. Entre com seu usuário e senha.</p>
+      <div class="field">
+        <label for="login-username">Usuário</label>
+        <input id="login-username" name="username" type="text" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="login-password">Senha</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <p id="login-error" class="form-error" role="alert" aria-live="assertive"></p>
+      <button type="submit" class="btn btn-primary">Entrar</button>
+    </form>
+  </section>
+
+  <!-- Área principal -->
+  <div id="app-screen" class="app-screen" hidden>
+    <div class="volatile-banner" role="status">
+      <span aria-hidden="true">⚠</span>
+      Aviso: os dados ficam apenas em memória (cache) e são perdidos ao reiniciar o servidor ou após inatividade. Exporte um CSV regularmente.
+    </div>
+
+    <header class="app-header">
+      <h1>Telha Norte - Estoque</h1>
+      <div class="header-info">
+        <a href="#tab-products" id="alert-counter" class="alert-counter" aria-live="polite">Alertas: 0</a>
+        <span id="user-info" class="user-info"></span>
+        <button type="button" id="logout-btn" class="btn">Sair</button>
+      </div>
+    </header>
+
+    <nav aria-label="Seções do sistema">
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" class="tab active" id="btn-dashboard" data-tab="dashboard" aria-selected="true" aria-controls="tab-dashboard">Dashboard</button>
+        <button type="button" role="tab" class="tab" id="btn-products" data-tab="products" aria-selected="false" aria-controls="tab-products">Produtos</button>
+        <button type="button" role="tab" class="tab" id="btn-movements" data-tab="movements" aria-selected="false" aria-controls="tab-movements">Movimentações</button>
+        <button type="button" role="tab" class="tab" id="btn-history" data-tab="history" aria-selected="false" aria-controls="tab-history">Histórico</button>
+        <button type="button" role="tab" class="tab" id="btn-io" data-tab="io" aria-selected="false" aria-controls="tab-io">Importar e Exportar</button>
+        <button type="button" role="tab" class="tab" id="btn-admin" data-tab="admin" aria-selected="false" aria-controls="tab-admin">Administração</button>
+      </div>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+
+      <!-- Dashboard -->
+      <section id="tab-dashboard" class="tab-panel" role="tabpanel" aria-labelledby="btn-dashboard">
+        <h2>Dashboard</h2>
+        <div id="dashboard-cards" class="cards"></div>
+        <h3>Últimas movimentações</h3>
+        <div id="dashboard-movements" class="table-wrap"></div>
+      </section>
+
+      <!-- Produtos -->
+      <section id="tab-products" class="tab-panel" role="tabpanel" aria-labelledby="btn-products" hidden>
+        <h2>Produtos</h2>
+        <form id="product-filter-form" class="filters">
+          <div class="field">
+            <label for="filter-search">Buscar (SKU ou nome)</label>
+            <input id="filter-search" type="search">
+          </div>
+          <div class="field">
+            <label for="filter-category">Categoria</label>
+            <input id="filter-category" type="text">
+          </div>
+          <div class="field field-check">
+            <input id="filter-low" type="checkbox">
+            <label for="filter-low">Somente estoque baixo</label>
+          </div>
+          <button type="submit" class="btn btn-primary">Filtrar</button>
+          <button type="button" id="new-product-btn" class="btn">Novo produto</button>
+        </form>
+        <div id="products-table" class="table-wrap"></div>
+        <div class="pager">
+          <button type="button" id="prev-page" class="btn">Anterior</button>
+          <span id="page-info" aria-live="polite"></span>
+          <button type="button" id="next-page" class="btn">Próxima</button>
+        </div>
+      </section>
+
+      <!-- Movimentações -->
+      <section id="tab-movements" class="tab-panel" role="tabpanel" aria-labelledby="btn-movements" hidden>
+        <h2>Movimentações</h2>
+        <div class="two-cols">
+          <form id="entry-form" class="card" novalidate>
+            <h3>Entrada de estoque</h3>
+            <div class="field">
+              <label for="entry-sku">SKU</label>
+              <input id="entry-sku" name="sku" type="text" required>
+            </div>
+            <div class="field">
+              <label for="entry-quantity">Quantidade</label>
+              <input id="entry-quantity" name="quantity" type="number" min="0" step="any" inputmode="decimal" required>
+            </div>
+            <div class="field">
+              <label for="entry-supplier">Fornecedor</label>
+              <input id="entry-supplier" name="supplier" type="text">
+            </div>
+            <div class="field">
+              <label for="entry-note">Observação</label>
+              <input id="entry-note" name="note" type="text">
+            </div>
+            <button type="submit" class="btn btn-primary">Registrar entrada</button>
+          </form>
+
+          <form id="exit-form" class="card" novalidate>
+            <h3>Saída de estoque</h3>
+            <div class="field">
+              <label for="exit-sku">SKU</label>
+              <input id="exit-sku" name="sku" type="text" required>
+            </div>
+            <div class="field">
+              <label for="exit-quantity">Quantidade</label>
+              <input id="exit-quantity" name="quantity" type="number" min="0" step="any" inputmode="decimal" required>
+            </div>
+            <div class="field">
+              <label for="exit-reason">Motivo</label>
+              <select id="exit-reason" name="reason" required>
+                <option value="venda">Venda</option>
+                <option value="perda">Perda</option>
+                <option value="avaria">Avaria</option>
+                <option value="uso interno">Uso interno</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="exit-note">Observação</label>
+              <input id="exit-note" name="note" type="text">
+            </div>
+            <button type="submit" class="btn btn-primary">Registrar saída</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Histórico -->
+      <section id="tab-history" class="tab-panel" role="tabpanel" aria-labelledby="btn-history" hidden>
+        <h2>Histórico de movimentações</h2>
+        <form id="history-filter-form" class="filters">
+          <div class="field">
+            <label for="history-sku">SKU</label>
+            <input id="history-sku" type="text">
+          </div>
+          <div class="field">
+            <label for="history-type">Tipo</label>
+            <select id="history-type">
+              <option value="">Todos</option>
+              <option value="entry">Entrada</option>
+              <option value="exit">Saída</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="history-from">De</label>
+            <input id="history-from" type="date">
+          </div>
+          <div class="field">
+            <label for="history-to">Até</label>
+            <input id="history-to" type="date">
+          </div>
+          <button type="submit" class="btn btn-primary">Filtrar</button>
+        </form>
+        <div id="history-table" class="table-wrap"></div>
+      </section>
+
+      <!-- Importar e Exportar -->
+      <section id="tab-io" class="tab-panel" role="tabpanel" aria-labelledby="btn-io" hidden>
+        <h2>Importar e Exportar</h2>
+        <div class="two-cols">
+          <div class="card">
+            <h3>Exportar CSV</h3>
+            <p>Disponível para gerente e administrador.</p>
+            <button type="button" id="export-products-btn" class="btn">Exportar produtos</button>
+            <button type="button" id="export-movements-btn" class="btn">Exportar movimentações</button>
+          </div>
+          <form id="import-form" class="card" novalidate>
+            <h3>Importar produtos (CSV)</h3>
+            <div class="field">
+              <label for="import-file">Arquivo CSV (até 2 MB)</label>
+              <input id="import-file" type="file" accept=".csv,text/csv" required>
+            </div>
+            <div class="field">
+              <label for="import-mode">Modo de importação</label>
+              <select id="import-mode">
+                <option value="merge">Mesclar com os dados existentes</option>
+                <option value="replace">Substituir todos os produtos</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Importar</button>
+            <div id="import-report" class="import-report" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Administração -->
+      <section id="tab-admin" class="tab-panel" role="tabpanel" aria-labelledby="btn-admin" hidden>
+        <h2>Administração</h2>
+        <form id="clear-cache-form" class="card" novalidate>
+          <h3>Limpar cache</h3>
+          <p>Remove todos os produtos e movimentações. Esta ação não pode ser desfeita. Um CSV de backup é recomendado antes.</p>
+          <div class="field">
+            <label for="clear-confirm">Digite LIMPAR para confirmar</label>
+            <input id="clear-confirm" type="text" autocomplete="off">
+          </div>
+          <button type="submit" class="btn btn-danger">Limpar cache</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal de produto (cadastro e edição) -->
+  <div id="product-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" hidden>
+    <form id="product-form" class="modal-content" novalidate>
+      <h2 id="product-modal-title">Produto</h2>
+      <div class="field">
+        <label for="product-sku">SKU</label>
+        <input id="product-sku" name="sku" type="text" required>
+      </div>
+      <div class="field">
+        <label for="product-name">Nome</label>
+        <input id="product-name" name="name" type="text" required>
+      </div>
+      <div class="field">
+        <label for="product-category">Categoria</label>
+        <input id="product-category" name="category" type="text" required>
+      </div>
+      <div class="field">
+        <label for="product-unit">Unidade</label>
+        <select id="product-unit" name="unit" required>
+          <option value="un">Unidade (un)</option>
+          <option value="cx">Caixa (cx)</option>
+          <option value="pc">Peça (pc)</option>
+          <option value="kg">Quilo (kg)</option>
+          <option value="m">Metro (m)</option>
+          <option value="m2">Metro quadrado (m2)</option>
+          <option value="l">Litro (l)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="product-quantity">Quantidade</label>
+        <input id="product-quantity" name="quantity" type="number" min="0" step="any" inputmode="decimal" required>
+      </div>
+      <div class="field">
+        <label for="product-minstock">Estoque mínimo</label>
+        <input id="product-minstock" name="minStock" type="number" min="0" step="any" inputmode="decimal" required>
+      </div>
+      <div class="field">
+        <label for="product-price">Preço (R$)</label>
+        <input id="product-price" name="price" type="number" min="0" step="0.01" inputmode="decimal" required>
+      </div>
+      <p id="product-error" class="form-error" role="alert" aria-live="assertive"></p>
+      <div class="modal-actions">
+        <button type="button" id="product-cancel" class="btn">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal de exclusão -->
+  <div id="delete-modal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-text" hidden>
+    <div class="modal-content">
+      <h2 id="delete-modal-title">Excluir produto</h2>
+      <p id="delete-modal-text"></p>
+      <div class="modal-actions">
+        <button type="button" id="delete-cancel" class="btn">Cancelar</button>
+        <button type="button" id="delete-confirm" class="btn btn-danger">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
